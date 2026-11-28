@@ -10,6 +10,8 @@ import { valueKindOf } from '../shared/dataModel.ts'
 import { computedValues } from '../shared/listSource.ts'
 import ApiArgInput from './ApiArgInput.vue'
 import ListConditionForm from './ListConditionForm.vue'
+import ListItemsPicker from './ListItemsPicker.vue'
+import type { ListItemsGroup } from './ListItemsPicker.vue'
 import { useDesign } from './store.ts'
 import { useListCondition } from './useListCondition.ts'
 
@@ -26,6 +28,8 @@ import { useListCondition } from './useListCondition.ts'
  * sort, filter and limit below, named by the branch (Then, Otherwise): the two lists are different queries, and what they show is
  * theirs to set, so the condition only chooses between them.
  *
+ * The Items are a searchable popover (ListItemsPicker), grouped as the data picker is: many lists, collections and APIs stay readable.
+ *
  * An API query (simple data P7b) is offered for each one that answers many rows, "<API> · <query>", and a page's use of one is among the
  * lists like any other. Its settings are its parameters, the page's arguments (`page_use_update`); it has no sort, filter or limit,
  * which a collection's query has (an API's rows come as the API gives them). A query that needs a value the page can't give by itself
@@ -34,7 +38,6 @@ import { useListCondition } from './useListCondition.ts'
 
 const props = defineProps<{ node: ModelNode }>()
 const design = useDesign()
-const field = `${FIELD} ${FIELD_RING} w-full min-w-0 px-2 text-default`
 const small = `${FIELD} ${FIELD_RING} min-w-0 px-1.5 text-default disabled:opacity-50`
 
 const page = computed(() => design.page.value)
@@ -63,6 +66,33 @@ const entities = computed(() => {
     const repository = module!.repositories.find(entry => entry.entity === entity.id)
     return repository?.expose?.list && repository.operations.includes('list')
   })
+})
+
+/** What an alias of the page is, after its name: the collection query or the API it reads, or the condition that chooses it. */
+const aliasSuffix = (alias: string) => {
+  const onPage = page.value
+  const inModel = model.value
+  if (!onPage || !inModel) return undefined
+  const api = onPage.uses?.apis?.find(use => use.as === alias)
+  if (api) return apiChoiceOf(inModel, apiChoiceId(api.datasource, api.query))?.label
+  if (computedValues(onPage).some(use => use.as === alias)) return 'Chosen by a condition'
+  return queryBehind(inModel, onPage, alias)?.label
+}
+const aliasIcon = (alias: string) => (page.value?.uses?.apis?.some(use => use.as === alias) ? 'i-lucide-globe' : 'i-lucide-list')
+
+/**
+ * The Items picker's groups, in the order the select had: what the page reads (the List's own source first when it is no list the
+ * page offers any more), a condition, a new query for a collection, the API queries.
+ */
+const itemGroups = computed<ListItemsGroup[]>(() => {
+  const read = aliases.value.filter(entry => entry !== condition.value?.as)
+  const own = itemsRoot.value && !form.value && !aliases.value.includes(itemsRoot.value) ? [itemsRoot.value] : []
+  return [
+    { id: 'page', label: 'This page reads', options: [...own, ...read].map(alias => ({ value: alias, label: alias, suffix: aliasSuffix(alias), icon: aliasIcon(alias) })) },
+    { id: 'cond', label: 'Choose between two', options: [{ value: 'cond', label: 'Depends on a condition', icon: 'i-lucide-split' }] },
+    { id: 'new', label: 'New list', options: entities.value.map(entity => ({ value: `new:${entity.id}`, label: `New from ${entity.name}…`, suffix: 'A collection', icon: 'i-lucide-plus' })) },
+    { id: 'api', label: 'APIs', options: apiOptions.value.map(choice => ({ value: choice.id, label: choice.label, icon: 'i-lucide-globe' })) }
+  ]
 })
 
 /** "Then" for the list a true condition shows, "Otherwise" for the other. */
@@ -185,45 +215,12 @@ const filterValue = (source: Source, event: Event) => editFilter(source, 'value'
       label="Items"
       title="The list of records the List repeats over"
     >
-      <select
-        data-testid="list-items"
-        :class="field"
-        aria-label="Items"
+      <ListItemsPicker
         :value="sourceValue"
+        :groups="itemGroups"
         :disabled="busy"
-        @change="pickSource(($event.target as HTMLSelectElement).value)"
-      >
-        <option
-          v-if="itemsRoot && !form && !aliases.includes(itemsRoot)"
-          :value="itemsRoot"
-        >
-          {{ itemsRoot }}
-        </option>
-        <option
-          v-for="alias in aliases.filter(entry => entry !== condition?.as)"
-          :key="alias"
-          :value="alias"
-        >
-          {{ alias }}
-        </option>
-        <option value="cond">
-          Depends on a condition
-        </option>
-        <option
-          v-for="entity in entities"
-          :key="entity.id"
-          :value="`new:${entity.id}`"
-        >
-          New from {{ entity.name }}…
-        </option>
-        <option
-          v-for="choice in apiOptions"
-          :key="choice.id"
-          :value="choice.id"
-        >
-          {{ choice.label }}
-        </option>
-      </select>
+        @pick="pickSource"
+      />
     </EditorRow>
 
     <ListConditionForm

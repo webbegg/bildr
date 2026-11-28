@@ -14,7 +14,7 @@
  */
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { REPO, action, appShows, bildr, check, findNode, openEditor, quiesce, quiet, run, shot, until } from './lib.mjs'
+import { REPO, action, appShows, bildr, check, findNode, listItemsLabels, listItemsValue, openEditor, pickListItems, quiesce, quiet, run, shot, until } from './lib.mjs'
 
 const INDEX = '.bildr/modules/blog/pages/index.json'
 const GOLDEN = join(REPO, 'fixtures/codegen/blog', INDEX)
@@ -111,10 +111,10 @@ await run('behaviour', async ({ page, browser, errors }) => {
   await page.locator('[data-layer-id="n_list"]').click()
   const items = page.locator('[data-testid="list-items"]')
   await items.waitFor()
-  check(await items.inputValue() === 'featured', 'the List reads Featured posts')
-  const labels = await items.locator('option').allInnerTexts()
-  check(labels.map(label => label.trim()).includes('Depends on a condition'), `the Items list offers "Depends on a condition" (${labels.map(label => label.trim()).join(' | ')})`)
-  await items.selectOption('cond')
+  check(await listItemsValue(page) === 'featured', 'the List reads Featured posts')
+  const labels = await listItemsLabels(page)
+  check(labels.includes('Depends on a condition'), `the Items list offers "Depends on a condition" (${labels.join(' | ')})`)
+  await pickListItems(page, 'cond')
   const condition = page.locator('[data-testid="list-condition"]')
   await condition.waitFor()
   check(!bildr(INDEX).uses.computed, 'choosing it writes nothing until the condition and both lists are chosen')

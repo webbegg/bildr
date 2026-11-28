@@ -3,7 +3,7 @@ import { applyEdit } from '../../../codegen/src/edit/index.ts'
 import { blogModelFiles } from '../canvas/fixture.ts'
 import { allByTestId, byTestId, click, Failure, settle, typeInto } from '../helpers.ts'
 import { behaviourModule } from '../editor/dataKit.ts'
-import { caretAtEnd, check, choose, combo, find, indexPage, insertComponent, insertType, menuLabels, open, openPicker, optionLabels, pickerPick, pickerSearch, propInput, propRow, propSelect, select, selectOption, setupHarness, world } from './harness.ts'
+import { caretAtEnd, check, choose, combo, find, indexPage, insertComponent, insertType, listItemsOptions, listItemsValue, menuLabels, open, openPicker, optionLabels, pickerPick, pickerSearch, propInput, propRow, propSelect, select, selectOption, setupHarness, world } from './harness.ts'
 
 /**
  * The binding panels (P5, mapping §4): a List's source and its query's sort, filter and
@@ -29,8 +29,8 @@ describe('a List\'s source', () => {
     await select('n_list')
     // `posts` is a condition (B4): it is the "Depends on a condition" entry, not a name.
     // After them, each API query that answers many rows (simple data P7b).
-    expect(options('list-items')).toEqual(['featured', 'all', 'quotes', 'cond', 'new:ent_post', 'new:ent_quote', 'api:ds_catalog:products'])
-    expect((byTestId('list-items') as HTMLSelectElement).value).toBe('cond')
+    expect((await listItemsOptions()).map(([id]) => id)).toEqual(['featured', 'all', 'quotes', 'cond', 'new:ent_post', 'new:ent_quote', 'api:ds_catalog:products'])
+    expect(listItemsValue()).toBe('cond')
 
     await choose('list-items', 'all')
     await choose('list-items', 'new:ent_post')

@@ -12,7 +12,7 @@
  * The row's text is bound to the item with the `node_insert` action (the binding dot's popover is covered
  * by the inspector's unit tests); everything else is done through the UI.
  */
-import { action, appShows, bildr, canvas, check, openEditor, projectFile, run, seedPosts, shot, until } from './lib.mjs'
+import { action, appShows, bildr, canvas, check, openEditor, pickListItems, projectFile, run, seedPosts, shot, until } from './lib.mjs'
 
 await run('visual-editor', async ({ page, browser, errors }) => {
   // The app's database starts empty: two posts go in through the app's own create route.
@@ -66,7 +66,7 @@ await run('visual-editor', async ({ page, browser, errors }) => {
   const list = await until(() => bildr(file).root.children?.find(node => node.type === 'List'))
   check(!!list, '⌘K inserts a List in the page file')
   await page.locator('[data-inspector-head]').filter({ hasText: list.id }).waitFor()
-  await page.locator('[data-testid="list-items"]').selectOption({ value: 'new:ent_post' })
+  await pickListItems(page, 'new:ent_post')
   const bound = await until(() => {
     const doc = bildr(file)
     const node = doc.root.children.find(n => n.id === list.id)

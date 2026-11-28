@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Model, PageFile } from '@bildr/codegen/model'
 import { Failure, byTestId, settle, typeInto } from '../helpers.ts'
 import { moduleEdits } from '../editor/dataKit.ts'
-import { choose, find, indexPage, open, select, setupHarness, world } from './harness.ts'
+import { choose, find, indexPage, listItemsOptions, listItemsValue, open, select, setupHarness, world } from './harness.ts'
 
 /**
  * An API query as a List's source (simple data P7b, B1), mounted as the Design screen over the module's own edits: the Items select offers
@@ -16,8 +16,7 @@ setupHarness()
 
 const edits = () => moduleEdits(['node_update_props', 'page_use_add', 'page_use_remove', 'page_use_update', 'page_computed_set', 'page_computed_remove', 'query_create_for_list', 'query_update'])
 const text = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
-const value = (id: string) => (byTestId(id) as HTMLSelectElement).value
-const options = (id: string) => [...(byTestId(id) as HTMLSelectElement).options].map((option): [string, string] => [option.value, text(option)]).filter(([option]) => option)
+const value = (id: string) => (id === 'list-items' ? listItemsValue() : (byTestId(id) as HTMLSelectElement).value)
 const page = (id: string): PageFile => Object.values(world.model.modules).flatMap(mod => mod.pages).find(entry => entry.id === id)!
 const writes = (actions: Awaited<ReturnType<typeof open>>['actions']) => actions.calls.map(call => call.name).filter(name => ['page_use_add', 'page_use_update', 'page_use_remove', 'node_update_props', 'page_computed_remove'].includes(name))
 
@@ -47,10 +46,32 @@ describe('the Items select', () => {
     withPlainList()
     await open(edits(), 'pg_index')
     await select('n_plain')
-    expect(options('list-items').map(([id]) => id)).toContain('api:ds_catalog:products')
-    expect(options('list-items').find(([id]) => id === 'api:ds_catalog:products')![1]).toBe('catalog · products')
+    const offered = await listItemsOptions()
+    expect(offered.map(([id]) => id)).toContain('api:ds_catalog:products')
+    expect(offered.find(([id]) => id === 'api:ds_catalog:products')![1]).toBe('catalog · products')
     // `product` and `forecast` answer one record: a List has nothing to repeat over.
-    expect(options('list-items').map(([id]) => id).filter(id => id.startsWith('api:'))).toEqual(['api:ds_catalog:products'])
+    expect(offered.map(([id]) => id).filter(id => id.startsWith('api:'))).toEqual(['api:ds_catalog:products'])
+  })
+
+  it('is a searchable popover: grouped as the data picker, each list saying what it reads, the current one checked', async () => {
+    withPlainList()
+    indexPage().uses!.apis = [{ as: 'catalog', datasource: 'ds_catalog', query: 'products' }]
+    find(indexPage().root, 'n_plain')!.props!.items = { $bind: 'catalog' }
+    await open(edits(), 'pg_index')
+    await select('n_plain')
+    expect(text(byTestId('list-items'))).toBe('catalog')
+    byTestId('list-items')!.click()
+    await settle()
+    const picker = document.body.querySelector('[data-list-items-picker]')!
+    expect([...picker.querySelectorAll('[role="group"] > :first-child')].map(text).filter(Boolean)).toEqual(['This page reads', 'Choose between two', 'New list', 'APIs'])
+    const row = (option: string) => picker.querySelector(`[data-list-option="${option}"]`)!.closest('[role="option"]')!
+    expect(text(row('catalog').querySelector('[data-slot="itemLabelSuffix"]'))).toBe('catalog · products')
+    expect([...picker.querySelectorAll<HTMLElement>('[data-current]')].map(option => option.dataset.listOption)).toEqual(['catalog'])
+    const search = picker.querySelector<HTMLInputElement>('input')!
+    search.value = 'products'
+    search.dispatchEvent(new Event('input', { bubbles: true }))
+    await settle()
+    expect([...picker.querySelectorAll<HTMLElement>('[data-list-option]')].map(option => option.dataset.listOption)).toEqual(['catalog', 'api:ds_catalog:products'])
   })
 
   it('adds the page\'s use and binds the List: one page_use_add, then its items and item name', async () => {
@@ -92,7 +113,7 @@ describe('the Items select', () => {
     indexPage().uses!.apis = [{ as: 'catalog', datasource: 'ds_catalog', query: 'products' }]
     const { actions } = await open(edits(), 'pg_index')
     await select('n_plain')
-    expect(options('list-items').map(([id]) => id)).toContain('catalog')
+    expect((await listItemsOptions()).map(([id]) => id)).toContain('catalog')
     await choose('list-items', 'catalog')
     expect(writes(actions)).toEqual(['node_update_props'])
     expect(actions.named('node_update_props')[0]!.input).toMatchObject({ props: { items: { $bind: 'catalog' } } })

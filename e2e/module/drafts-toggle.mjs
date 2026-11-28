@@ -19,7 +19,7 @@
  */
 import { join } from 'node:path'
 import { readFileSync } from 'node:fs'
-import { REPO, action, appShows, bildr, canvas, check, findNode, openData, openEditor, quiesce, quiet, run, seedPosts, shot, toView, until } from './lib.mjs'
+import { REPO, action, appShows, bildr, canvas, check, findNode, openData, openEditor, pickListItems, quiesce, quiet, run, seedPosts, shot, toView, until } from './lib.mjs'
 
 const INDEX = '.bildr/modules/blog/pages/index.json'
 const PREFERENCES = '.bildr/modules/blog/state/preferences.json'
@@ -156,7 +156,7 @@ await run('drafts-toggle', async ({ page, browser, errors }) => {
   await page.locator('[data-layer-id="n_list"]').click()
   const items = page.locator('[data-testid="list-items"]')
   await items.waitFor()
-  await items.selectOption('cond')
+  await pickListItems(page, 'cond')
   await page.locator('[data-testid="list-condition"]').waitFor()
   await page.locator('[data-testid="list-condition-then"]').selectOption({ label: 'All posts' })
   await page.locator('[data-testid="list-condition-else"]').selectOption({ label: 'Featured posts' })
