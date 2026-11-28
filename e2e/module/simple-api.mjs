@@ -18,7 +18,7 @@
  */
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
-import { action as editApp, app, appShows, bildr, call, canvas, check, editorUrl, newPage, openEditor, openSimpleData, quiet, run, settled, shot, stubRest, until } from './lib.mjs'
+import { action as editApp, app, appShows, bildr, call, canvas, check, editorUrl, listItemsLabels, listItemsValue, newPage, openEditor, openSimpleData, pickListItems, quiet, run, settled, shot, stubRest, until } from './lib.mjs'
 
 const FILE = 'datasources/stub-shop.json'
 const ID = 'ds_stub_shop'
@@ -277,14 +277,14 @@ await run('simple-api', async ({ page, browser }) => {
     await page.locator(`[data-layer-id="${listId}"]`).first().click()
     const items = page.locator('[data-testid="list-items"]')
     await items.waitFor()
-    const offered = (await items.locator('option').allInnerTexts()).map(label => label.trim())
+    const offered = await listItemsLabels(page)
     check(offered.includes('stub-shop · listPosts') && !offered.some(label => label.includes('postById')), `the Items list offers the query that answers many rows as "stub-shop · listPosts", and not the one that answers one (${offered.join(' | ')})`)
-    await items.selectOption(`api:${ID}:listPosts`)
+    await pickListItems(page, `api:${ID}:listPosts`)
     const bound = await until(() => shopFile().uses?.apis?.length && shopFile())
     check(JSON.stringify(bound?.uses.apis) === JSON.stringify([{ as: 'listPosts', datasource: ID, query: 'listPosts' }]), `picking it adds the page's use of the query (${JSON.stringify(bound?.uses?.apis)})`)
     const boundList = await until(() => shopFile().root.children?.find(node => node.id === listId)?.props?.items && shopFile().root.children.find(node => node.id === listId))
     check(JSON.stringify(boundList?.props.items) === JSON.stringify({ $bind: 'listPosts' }) && boundList.props.as === 'post', `and binds the List's items and item name (${JSON.stringify(boundList?.props)})`)
-    check(await until(async () => await items.inputValue() === 'listPosts'), 'the select then shows the List\'s source')
+    check(await until(async () => await listItemsValue(page) === 'listPosts'), 'the Items then show the List\'s source')
     check(await page.locator('[data-testid="api-source"]').count() === 1 && await page.locator('[data-testid="source-listPosts-sort-field"], [data-testid="source-listPosts-limit"]').count() === 0, 'the source says which query it is and has no sort, filter or limit')
     const sourceWords = await page.locator('[data-testid="list-source"]').innerText()
     check(!JARGON.test(sourceWords) && !/\buse[A-Z][A-Za-z0-9]+/.test(sourceWords), `the List's source is in plain words (${sourceWords.replace(/\s+/g, ' ')})`)

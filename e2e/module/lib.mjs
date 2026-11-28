@@ -475,6 +475,26 @@ export async function storageChoices(page) {
   return await page.locator('[data-storage]').evaluateAll(options => options.map(option => `${option.getAttribute('data-storage')}${option.getAttribute('aria-checked') === 'true' ? '*' : ''}`))
 }
 
+/** What a List's Items show (ListItemsPicker's trigger): an alias, `cond` for a condition. */
+export const listItemsValue = page => page.locator('[data-testid="list-items"]').getAttribute('data-value')
+
+/** The labels a List's Items offer, in order (the popover is opened, read and closed). */
+export async function listItemsLabels(page) {
+  await page.locator('[data-testid="list-items"]').click()
+  const picker = page.locator('[data-list-items-picker]')
+  await picker.waitFor()
+  const labels = (await picker.locator('[role=option] [data-slot="itemLabelBase"]').allInnerTexts()).map(label => label.trim())
+  await page.keyboard.press('Escape')
+  await picker.waitFor({ state: 'hidden' })
+  return labels
+}
+
+/** Picks a List's Items option by its value (an alias, `cond`, `new:<entity>`, `api:<datasource>:<query>`), as a user does. */
+export async function pickListItems(page, value) {
+  await page.locator('[data-testid="list-items"]').click()
+  await page.locator('[data-list-items-picker] [role=option]').filter({ has: page.locator(`[data-list-option="${value}"]`) }).click()
+}
+
 /** Switches the editor view through the toolbar's view menu. */
 export async function toView(page, label) {
   await page.locator('[data-view-menu]').click()

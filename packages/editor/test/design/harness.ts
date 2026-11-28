@@ -232,10 +232,49 @@ export const open = async (extra: Handlers = {}, file?: string, routes: AppRoute
 
 /** Picks `value` in a native select (by test id) and fires `change`, as a user would. */
 export const choose = async (testId: string, value: string) => {
+  if (testId === 'list-items') return chooseListItems(value)
   const element = document.body.querySelector<HTMLSelectElement>(`[data-testid="${testId}"]`)
   if (!element) throw new Error(`no select ${testId}`)
   element.value = value
   element.dispatchEvent(new Event('change', { bubbles: true }))
+  await settle()
+}
+
+// ── A List's Items (ListItemsPicker: a popover, read by its values as the select it replaced was) ──
+
+const listItemsTrigger = () => {
+  const trigger = document.body.querySelector<HTMLButtonElement>('[data-testid="list-items"]')
+  if (!trigger) throw new Error('no List Items')
+  return trigger
+}
+/** What the List's Items show (`cond` for a condition). */
+export const listItemsValue = () => listItemsTrigger().dataset.value ?? ''
+/** Whether the List's Items can be changed now. */
+export const listItemsDisabled = () => listItemsTrigger().disabled
+const listItemsRows = () => [...document.body.querySelectorAll<HTMLElement>('[data-list-items-picker] [role="option"]')]
+const openListItems = async () => {
+  if (!document.body.querySelector('[data-list-items-picker]')) {
+    listItemsTrigger().click()
+    await settle()
+  }
+}
+/** The List's Items options, in order, as `[value, label]`; the popover is closed again. */
+export const listItemsOptions = async (): Promise<[string, string][]> => {
+  await openListItems()
+  const rows = listItemsRows().map((row): [string, string] => [
+    row.querySelector<HTMLElement>('[data-list-option]')?.dataset.listOption ?? '',
+    row.querySelector('[data-slot="itemLabelBase"]')?.textContent?.trim() ?? ''
+  ])
+  listItemsTrigger().click()
+  await settle()
+  return rows
+}
+/** Picks the List's Items option `value` as a user does: opens the popover and clicks its row. */
+export const chooseListItems = async (value: string) => {
+  await openListItems()
+  const row = listItemsRows().find(entry => entry.querySelector<HTMLElement>('[data-list-option]')?.dataset.listOption === value)
+  if (!row) throw new Error(`no List Items option ${value}`)
+  row.click()
   await settle()
 }
 

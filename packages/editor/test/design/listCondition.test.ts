@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Failure, byTestId, click, settle } from '../helpers.ts'
 import { behaviourModule, withHistory } from '../editor/dataKit.ts'
-import { choose, find, indexPage, open, select, setupHarness, world } from './harness.ts'
+import { choose, find, indexPage, listItemsDisabled, listItemsOptions, listItemsValue, open, select, setupHarness, world } from './harness.ts'
 
 /**
  * A List's conditional source (B4, S4), mounted as the Design screen over the module's own edits (`behaviourModule`): the golden blog's
@@ -13,7 +13,7 @@ import { choose, find, indexPage, open, select, setupHarness, world } from './ha
 setupHarness()
 
 const text = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
-const value = (id: string) => (byTestId(id) as HTMLSelectElement).value
+const value = (id: string) => (id === 'list-items' ? listItemsValue() : (byTestId(id) as HTMLSelectElement).value)
 /** The values of a select's options, leaving out its "Choose …" placeholder. */
 const options = (id: string) => [...(byTestId(id) as HTMLSelectElement).options].map(option => option.value).filter(Boolean)
 const list = () => find(indexPage().root, 'n_list')!
@@ -39,7 +39,7 @@ describe('the golden blog\'s posts', () => {
     await open(behaviourModule(), 'pg_index')
     await select('n_list')
     expect(value('list-items')).toBe('cond')
-    expect(options('list-items')).toEqual(['featured', 'all', 'quotes', 'cond', 'new:ent_post', 'new:ent_quote', 'api:ds_catalog:products'])
+    expect((await listItemsOptions()).map(([id]) => id)).toEqual(['featured', 'all', 'quotes', 'cond', 'new:ent_post', 'new:ent_quote', 'api:ds_catalog:products'])
     expect(text(byTestId('list-condition-summary'))).toBe('If showDrafts is on: Then All posts, Otherwise Featured posts')
     expect(value('list-condition-if')).toBe('preferences.showDrafts')
     expect(value('list-condition-not')).toBe('on')
@@ -185,11 +185,11 @@ describe('a write that is still going when another List is selected', () => {
     await choose('list-condition-else', 'featured')
     await choose('list-condition-if', 'preferences.showDrafts')
     expect(actions.named('page_computed_set')).toHaveLength(1)
-    expect((byTestId('list-items') as HTMLSelectElement).disabled).toBe(true)
+    expect(listItemsDisabled()).toBe(true)
 
     await select('n_list2')
     expect(value('list-items')).toBe('quotes')
-    expect((byTestId('list-items') as HTMLSelectElement).disabled).toBe(false)
+    expect(listItemsDisabled()).toBe(false)
     // The other List starts a condition of its own while the first write is pending.
     await choose('list-items', 'cond')
     expect(value('list-condition-then')).toBe('quotes')
@@ -198,7 +198,7 @@ describe('a write that is still going when another List is selected', () => {
     await settle()
     // The refusal is the first List's: nothing of it reaches the second one.
     expect(byTestId('list-condition-error')).toBeNull()
-    expect((byTestId('list-items') as HTMLSelectElement).disabled).toBe(false)
+    expect(listItemsDisabled()).toBe(false)
     expect(value('list-items')).toBe('cond')
     expect(value('list-condition-then')).toBe('quotes')
     expect(byTestId('design-error')).toBeNull()
@@ -207,7 +207,7 @@ describe('a write that is still going when another List is selected', () => {
     expect(text(byTestId('list-condition-error'))).toContain('Refused: slow one')
     expect(value('list-condition-if')).toBe('preferences.showDrafts')
     expect(value('list-condition-else')).toBe('featured')
-    expect((byTestId('list-items') as HTMLSelectElement).disabled).toBe(false)
+    expect(listItemsDisabled()).toBe(false)
   })
 
   it('does not bind the List that was selected when it finished to the first List\'s computed value', async () => {
