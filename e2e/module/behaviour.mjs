@@ -103,7 +103,8 @@ await run('behaviour', async ({ page, browser, errors }) => {
   check(await until(() => dataPicker.isVisible()), 'Bind to data on a text opens the data picker')
   await page.waitForTimeout(300)
   const offered = (await dataPicker.innerText()).replace(/\s+/g, ' ')
-  check(await dataPicker.isVisible() && offered.includes('site') && offered.includes('Blog preferences'), `and it stays open, listing the page's data and its stores (${offered})`)
+  // The State was added to the page by the checkbox's pick above: it is among what the page reads now, by its name.
+  check(await dataPicker.isVisible() && offered.includes('site') && offered.includes('preferences'), `and it stays open, listing the page's data and its stores (${offered})`)
   await page.keyboard.press('Escape')
   await page.locator('[data-layer-id="n_toggle"]').click()
 
@@ -135,7 +136,7 @@ await run('behaviour', async ({ page, browser, errors }) => {
   check(await until(() => JSON.stringify(findNode(bildr(INDEX).root, node => node.id === 'n_list').props.items) === JSON.stringify({ $bind: 'posts' })), 'and the List\'s items bind posts')
   const summary = (await page.locator('[data-testid="list-condition-summary"]').innerText()).trim()
   check(summary === 'If showDrafts is on: Then All posts, Otherwise Featured posts', `the source reads "${summary}"`)
-  check(await items.inputValue() === 'cond', 'the Items list shows the condition, not the name posts')
+  check(await listItemsValue(page) === 'cond', 'the Items list shows the condition, not the name posts')
   const branches = await page.locator('[data-testid="source"]').evaluateAll(sources => sources.map(source => `${source.getAttribute('data-branch')}:${source.getAttribute('data-alias')}`))
   check(branches.join() === 'then:all,else:featured', `each query keeps its own sort, filter and limit, named by its branch (${branches})`)
   const words = (await page.locator('[data-testid="list-source"]').innerText()).replace(/\s+/g, ' ')
@@ -160,7 +161,7 @@ await run('behaviour', async ({ page, browser, errors }) => {
   check(rendered.html.includes('Show drafts') && rendered.html.includes('Posts'), 'the running app renders the page')
 
   // Going back to one list takes the computed value away, and leaves the page's use of the State.
-  await items.selectOption('all')
+  await pickListItems(page, 'all')
   const single = await until(() => !bildr(INDEX).uses.computed && bildr(INDEX))
   check(!!single && JSON.stringify(findNode(single.root, node => node.id === 'n_list').props.items) === JSON.stringify({ $bind: 'all' }), 'choosing All posts binds the List to it and drops the computed value nothing else reads')
   check(await page.locator('[data-testid="list-condition"]').count() === 0, 'and the condition is gone from the panel')

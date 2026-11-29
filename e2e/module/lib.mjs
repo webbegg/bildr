@@ -669,6 +669,7 @@ export async function resetModel(api = call) {
  * the logs' tails first: a failed boot leaves nothing in the (often RAM-backed) temp dir.
  */
 export async function boot({ keep = process.env.E2E_KEEP === '1', desktop = false } = {}) {
+  await ensureEditorBuilt()
   const parent = process.env.E2E_TMP || tmpdir()
   mkdirSync(parent, { recursive: true })
   const tmp = mkdtempSync(join(parent, 'bildr-e2e-module-'))
@@ -679,6 +680,34 @@ export async function boot({ keep = process.env.E2E_KEEP === '1', desktop = fals
     await discardBoot(tmp, { started, keep })
     throw error
   }
+}
+
+/** What the built editor (packages/editor/dist) is made from: a newer file here means the build is stale. */
+const EDITOR_SOURCES = ['packages/editor/src', 'packages/editor/index.html', 'packages/editor/canvas.html', 'packages/editor/vite.config.ts', 'packages/editor/package.json', 'packages/editor-core/src', 'packages/codegen/src']
+const EDITOR_BUILT = join(REPO, 'packages/editor/dist/index.html')
+
+/** The newest modification time under `path` (a file or a directory), 0 when it is missing. */
+const newest = (path) => {
+  if (!existsSync(path)) return 0
+  const stat = statSync(path)
+  if (!stat.isDirectory()) return stat.mtimeMs
+  return Math.max(0, ...readdirSync(path).map(entry => newest(join(path, entry))))
+}
+
+/**
+ * The module serves the built editor; without it every page is "The editor isn't built yet" and the scripts wait for a
+ * `[data-view-menu]` that never comes, and with an old one they test old code. CI builds it first; here it is built when
+ * missing or older than its sources (E2E_SKIP_EDITOR_BUILD=1 trusts the one there).
+ */
+export async function ensureEditorBuilt() {
+  if (process.env.E2E_SKIP_EDITOR_BUILD === '1') return
+  const built = newest(EDITOR_BUILT)
+  if (built && EDITOR_SOURCES.every(path => newest(join(REPO, path)) <= built)) return
+  console.log(built ? 'the built editor is older than its sources: pnpm build:editor...' : 'the editor is not built: pnpm build:editor...')
+  const log = join(tmpdir(), `bildr-e2e-editor-build-${process.pid}.log`)
+  const { code } = await start('pnpm', ['run', 'build:editor'], { cwd: REPO, log }).exited
+  if (code !== 0) throw new Error(`pnpm build:editor failed (log ${log})`)
+  rmSync(log, { force: true })
 }
 
 /**
