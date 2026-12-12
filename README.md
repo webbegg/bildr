@@ -28,7 +28,7 @@ bildr regenerates clean-architecture Nuxt code from them, and a built app never 
 > [!WARNING]
 > The editor API (`/__bildr`) writes your project's files. It only answers loopback clients that
 > hold the session token from the dev server log, but it is meant for local development only:
-> do not expose `nuxt dev` on a network. In dev mode, error responses also include stack traces.
+> do not expose `nuxt dev` on a network.
 
 ## Why use bildr
 
@@ -52,7 +52,7 @@ bildr regenerates clean-architecture Nuxt code from them, and a built app never 
 
 | | |
 | --- | --- |
-| <img alt="The Design canvas with the blog's home page at mobile width" src="docs/images/bildr-design-dark.png"> **Design**: pages, layers and assets on a live canvas, at each breakpoint | <img alt="The Code screen showing the Vue page generated from a model file" src="docs/images/bildr-code-dark.png"> **Code**: the Nuxt code bildr generates from each model file |
+| <img alt="The canvas with the blog's home page at mobile width" src="docs/images/bildr-design-dark.png"> **Canvas**: pages, layers and assets on a live canvas, at each breakpoint | <img alt="The Code screen showing the Vue page generated from a model file" src="docs/images/bildr-code-dark.png"> **Code**: the Nuxt code bildr generates from each model file |
 
 The images are the editor on the golden blog project that `pnpm e2e:module` boots
 ([`fixtures/codegen/blog`](fixtures/codegen/blog)), with four posts added.
@@ -82,7 +82,7 @@ git clone https://github.com/webbegg/bildr
 cd bildr
 pnpm install
 pnpm build:editor      # packages/editor/dist, which @bildr/nuxt serves
-pnpm build:packages    # tsc to dist/ for the published packages
+pnpm build:packages    # each package's build: tsc to dist/, vite for the editor
 ```
 
 ## How it works
@@ -107,13 +107,19 @@ drift. The root `app/` folder and `nuxt.config.ts` are yours.
 ### The editor
 
 The editor is a Vue and Nuxt UI single-page app that `@bildr/nuxt` serves at `/__bildr` while
-`nuxt dev` runs. Its screens are **Design** (pages, components and layouts on a canvas with
-device frames, an inspector, the theme and the variant board), **Data** (State, APIs, and the
-advanced workspace of data sources, entities and repositories), **Model** (the `.bildr/` files
-and their problems), **View code** (the generated files and which ones you changed),
-**Health** (typecheck, lint, tests and build) and **Migrations** (the pending database
-migration). [docs/editor.md](docs/editor.md) walks through each one, through building app
-behaviour, and through connecting an API.
+`nuxt dev` runs. Its menu has **Canvas** (pages, components and layouts on a canvas with device
+frames, an inspector and the variant board), **Design system** (the theme and the design
+library), **Data** (State,
+APIs, and the advanced workspace of data sources, entities, repositories, all model files and
+the pending database migration), **Code** (the generated files and which ones you changed),
+**Checks** (lint, types, tests and build) and **Settings**. ⌘K opens quick actions.
+[docs/editor.md](docs/editor.md) walks through each one, through building app behaviour, and
+through connecting an API.
+
+The editor only turns on for projects made from the starter kit; on any other project
+`nuxt dev` logs why and leaves it off. `bildr: { enabled: false }` in `nuxt.config.ts` turns it
+off without removing the module. When a model change needs a database migration, bildr writes
+and applies it, and waits for your confirmation when the migration would drop data.
 
 ### Agents
 
@@ -138,7 +144,7 @@ This repository is a pnpm workspace; the root is not an app.
 | [`packages/editor-core`](packages/editor-core) | The editor's format-independent logic: geometry, handles, style fields, colour. Workspace only. |
 | [`packages/nuxt`](packages/nuxt) | `@bildr/nuxt`: the dev-only Nuxt module that serves the editor and the actions. |
 | [`packages/create-bildr`](packages/create-bildr) | `create-bildr`: the `pnpm create bildr` scaffolder. |
-| [`fixtures/codegen`](fixtures/codegen) | The golden generated apps (`blog`, `api-only`). Standalone projects, not in the workspace. |
+| [`fixtures/codegen`](fixtures/codegen) | The golden generated apps, outside the workspace: `blog`, a standalone pnpm project, and `api-only`, its model and README only. |
 | [`e2e`](e2e) | The browser suites. |
 | [`scripts`](scripts) | The release script, and the scripts that regenerate the golden fixtures, the starter's embedded core files and the palette table. |
 
