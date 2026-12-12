@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/webbegg/bildr/security/advisories/new
+    about: Report it privately, not in a public issue.
+  - name: A bug in Nuxt
+    url: https://github.com/nuxt/nuxt/issues
+    about: If it reproduces in a plain Nuxt app without bildr, report it there.
+  - name: A bug in Nuxt UI
+    url: https://github.com/nuxt/ui/issues
+    about: If a Nuxt UI component misbehaves without bildr, report it there.

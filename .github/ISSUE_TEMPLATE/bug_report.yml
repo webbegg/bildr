@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in bildr doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: |
+        The smallest steps that show it: a fresh `pnpm create bildr` project if you can, and
+        the editor screen or action involved. The `.bildr/` files that trigger it help.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: bildr version
+      description: The output of `pnpm list @bildr/nuxt` in your project, or `git rev-parse --short HEAD` if you built bildr from source.
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node and pnpm versions
+      placeholder: Node 24.1.0, pnpm 12.15.0
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and browser
+      placeholder: macOS 15.2, Chrome 140
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or check output
+      description: The `nuxt dev` log, the problems in the editor's Model screen, or the failing check in Health. Leave the session token out.
+      render: shell

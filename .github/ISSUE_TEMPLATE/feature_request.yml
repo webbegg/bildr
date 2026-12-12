@@ -1,0 +1,20 @@
+name: Feature request
+description: An editor screen, control, data source or action you'd like
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you're trying to build
+      description: The app or page you're working on, and where bildr gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: The editor feature, model setting or action you have in mind. Screenshots of similar tools are welcome.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you tried instead
