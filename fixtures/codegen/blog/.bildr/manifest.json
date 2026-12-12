@@ -620,7 +620,7 @@
     },
     "package.json": {
       "owner": "scaffold",
-      "sha256": "76073314c4335dab7feb81f2d5fc7d60b19a3859d17cb548c0ace703c69f7977"
+      "sha256": "b81eee1ede2e266c258e105b5bc18a83d395ee21c848124b07e349209c8f2550"
     },
     "pnpm-workspace.yaml": {
       "owner": "scaffold",

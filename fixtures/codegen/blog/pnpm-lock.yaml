@@ -176,7 +176,7 @@ importers:
         specifier: ^5.100.0
         version: 5.107.1
       '@tanstack/query-db-collection':
-        specifier: ^1.5.2
+        specifier: 1.5.2
         version: 1.5.2(@tanstack/db@1.0.0-rc.1.5(typescript@6.0.3))(@tanstack/query-core@5.107.1)(typescript@6.0.3)
       '@tanstack/vue-db':
         specifier: 1.0.0-rc.1.5
