@@ -98,6 +98,12 @@ describe('starterKit', () => {
     expect(devDependencies).toEqual(goldenDevDependencies)
   })
 
+  it('pins the TanStack DB packages exactly, so a fresh install never mixes @tanstack/db releases', () => {
+    // query-db-collection 1.5.4 imports `devBuild`, which @tanstack/db 1.0.0-rc.1.5 (vue-db's pin) does not export.
+    const pkg = JSON.parse(kit.files.find(file => file.path === 'package.json')!.content)
+    for (const name of ['@tanstack/vue-db', '@tanstack/query-db-collection']) expect(pkg.dependencies[name], name).toMatch(/^\d/)
+  })
+
   it('serves Nuxt UI\'s icons from the app itself, never from the Iconify API at runtime', () => {
     const pkg = JSON.parse(kit.files.find(file => file.path === 'package.json')!.content)
     // An installed collection puts the icons Nuxt UI uses (app.config `ui.icons`) in the client bundle.
