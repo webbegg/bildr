@@ -38,7 +38,7 @@ export const STARTER_DATABASES = ['sqlite', 'none'] as const
 export type StarterDatabase = typeof STARTER_DATABASES[number]
 
 /** The released version, which `pnpm release` moves along with every package.json (`bumpStarterVersion`). */
-export const BILDR_NUXT_VERSION = '^0.4.0'
+export const BILDR_NUXT_VERSION = '^0.4.1'
 
 export interface StarterKit {
   /** `.bildr/…` path → text, in canonical form. The manifest is not included: the first sync writes it. */
