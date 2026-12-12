@@ -24,7 +24,7 @@ export interface StarterKitOptions {
   name: string
   /** First feature module (kebab-case). Default `main`. */
   module?: string
-  /** Dependency spec for `@bildr/nuxt` (a version, or `link:<path>` while it is unpublished). Default `^0.1.0`. */
+  /** Dependency spec for `@bildr/nuxt` (a version, or `link:<path>` while it is unpublished). Default `BILDR_NUXT_VERSION`. */
   bildrNuxt?: string
   /**
    * The app database (V7, E2). `sqlite` (default): a `main` sqlite data source, Drizzle and
@@ -37,7 +37,8 @@ export interface StarterKitOptions {
 export const STARTER_DATABASES = ['sqlite', 'none'] as const
 export type StarterDatabase = typeof STARTER_DATABASES[number]
 
-export const BILDR_NUXT_VERSION = '^0.1.0'
+/** The released version, which `pnpm release` moves along with every package.json (`bumpStarterVersion`). */
+export const BILDR_NUXT_VERSION = '^0.4.0'
 
 export interface StarterKit {
   /** `.bildr/…` path → text, in canonical form. The manifest is not included: the first sync writes it. */

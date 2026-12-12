@@ -20,6 +20,13 @@ export function nextVersion(current: string, wanted: string): string {
   return next.join('.')
 }
 
+/** The starter's source with its default `@bildr/nuxt` spec moved to `^<version>`; throws when the constant is missing. */
+export function bumpStarterVersion(text: string, version: string): string {
+  const constant = /(export const BILDR_NUXT_VERSION = ')[^']*(')/
+  if (!constant.test(text)) throw new Error('BILDR_NUXT_VERSION not found in the starter: new projects would pin an old @bildr/nuxt')
+  return text.replace(constant, `$1^${version}$2`)
+}
+
 /**
  * The commands after the versions are bumped. Every check runs before anything is written to git
  * or npm; publish comes before push, so a failed publish leaves nothing on GitHub to undo.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextVersion, releaseSteps } from '../releasePlan.ts'
+import { bumpStarterVersion, nextVersion, releaseSteps } from '../releasePlan.ts'
 
 describe('nextVersion', () => {
   it('bumps patch, minor and major', () => {
@@ -59,5 +59,16 @@ describe('releaseSteps', () => {
     expect(steps.map(s => s.label).slice(-1)).toEqual(['pack'])
     for (const label of ['commit', 'tag', 'publish', 'push']) expect(steps.map(s => s.label)).not.toContain(label)
     expect(steps.at(-1)?.args).toEqual(['-r', '--filter', './packages/**', 'pack', '--pack-destination', '/tmp/x'])
+  })
+})
+
+describe('bumpStarterVersion', () => {
+  it('moves the starter\'s @bildr/nuxt spec to the released version, so new projects get it', () => {
+    const text = 'a\nexport const BILDR_NUXT_VERSION = \'^0.4.0\'\nb\n'
+    expect(bumpStarterVersion(text, '0.5.0')).toBe('a\nexport const BILDR_NUXT_VERSION = \'^0.5.0\'\nb\n')
+  })
+
+  it('fails loudly when the constant is gone, instead of releasing a starter that pins an old version', () => {
+    expect(() => bumpStarterVersion('export const OTHER = 1\n', '0.5.0')).toThrow(/BILDR_NUXT_VERSION/)
   })
 })

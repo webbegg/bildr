@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { nextVersion, releaseSteps } from './releasePlan.ts'
+import { bumpStarterVersion, nextVersion, releaseSteps } from './releasePlan.ts'
 
 const root = new URL('..', import.meta.url).pathname
 const args = process.argv.slice(2)
@@ -49,6 +49,9 @@ if (!dryRun) {
     const text = readFileSync(file, 'utf8')
     writeFileSync(file, text.replace(/("version":\s*")[^"]+(")/, `$1${version}$2`))
   }
+  // New projects get the version being released, not the one the starter was written against.
+  const starter = join(root, 'packages', 'codegen', 'src', 'starter', 'starter.ts')
+  writeFileSync(starter, bumpStarterVersion(readFileSync(starter, 'utf8'), version))
 }
 
 const packDir = dryRun ? mkdtempSync(join(tmpdir(), 'bildr-release-')) : undefined
