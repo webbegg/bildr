@@ -137,7 +137,7 @@ const scaffoldFiles = (title: string, module: string, bildrNuxt: string, databas
       dependencies: sorted({
         '@nuxt/ui': '^4.12.0',
         '@tanstack/query-core': '^5.100.0',
-        '@tanstack/query-db-collection': '^1.5.2',
+        '@tanstack/query-db-collection': '1.5.2',
         '@tanstack/vue-db': '1.0.0-rc.1.5',
         'nuxt': '^4.6.3',
         'zod': '^4.6.7',
