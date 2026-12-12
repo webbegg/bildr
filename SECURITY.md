@@ -9,7 +9,7 @@ soon as possible, and credit in the fix if you want it.
 
 ## What matters most
 
-bildr is pre-1.0 and only the latest release gets fixes. These are the boundaries we care about
+bildr is pre-1.0 and only the latest `main` gets fixes. These are the boundaries we care about
 most:
 
 - **The editor API.** `/__bildr` writes the project's files, so it answers only loopback clients
