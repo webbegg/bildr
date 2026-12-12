@@ -84,7 +84,8 @@ describe('starterKit', () => {
 
   it('ships the dev-only bildr module, from npm by default or from a given spec', () => {
     const pkg = (options: Parameters<typeof starterKit>[0]) => JSON.parse(starterKit(options).files.find(file => file.path === 'package.json')!.content)
-    expect(pkg({ name: 'X' }).devDependencies['@bildr/nuxt']).toBe('^0.1.0')
+    const released = JSON.parse(readFileSync(new URL('../../../nuxt/package.json', import.meta.url), 'utf8')).version as string
+    expect(pkg({ name: 'X' }).devDependencies['@bildr/nuxt']).toBe(`^${released}`)
     expect(pkg({ name: 'X', bildrNuxt: 'link:/src/bildr/packages/nuxt' }).devDependencies['@bildr/nuxt']).toBe('link:/src/bildr/packages/nuxt')
     expect(kit.files.find(file => file.path === 'nuxt.config.ts')!.content).toContain('\'@bildr/nuxt\'')
   })
