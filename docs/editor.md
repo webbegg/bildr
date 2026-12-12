@@ -6,14 +6,14 @@ The editor runs at `/__bildr` inside your app's own `nuxt dev`. `nuxt dev` print
 
 ## The screens
 
-The editor is a Vue and Nuxt UI single-page app (`@bildr/editor`) that `@bildr/nuxt` serves while `nuxt dev` runs. Its screens:
+The editor is a Vue and Nuxt UI single-page app (`@bildr/editor`) that `@bildr/nuxt` serves while `nuxt dev` runs. The top bar's menu:
 
-- **Design**: pages, layers, components and layouts on a canvas with device frames, an inspector for props and styles, the theme and the design library, and the variant board. Edits are live in the running app.
-- **Data**: the simple section for State (page and app state) and APIs (remote sources with a base URL, queries, actions and models). **Advanced data** (`/data/advanced`) keeps the full workspace: data sources, entities and their fields, repositories and their endpoints, State, and the rows the app reads. Records are read-only there.
-- **Model**: the `.bildr/` files as they are, with their validation problems.
-- **View code**: the generated files and which ones you changed.
-- **Health**: the project's checks (typecheck, lint, tests, build) and their results.
-- **Migrations**: the pending database migration, when the project has a database.
+- **Canvas**: pages, layers, components and layouts on a canvas with device frames and an inspector for props and styles; a component shows its variants on the variant board. Edits are live in the running app.
+- **Design system**: the theme and the design library.
+- **Data**: the simple section for State (page and app state) and APIs (remote sources with a base URL, queries, actions and models). **Advanced data** (`/data/advanced`) keeps the full workspace: data sources, entities and their fields, repositories and their endpoints, State, the rows the app reads (read-only there), **All model files** (the `.bildr/` files as they are, with their validation problems) and, when the project has a database, the pending **Migrations**.
+- **Code**: the generated files and which ones you changed.
+- **Checks**: the project's checks (lint, types, tests, build) and their results.
+- **Settings**: the project's settings.
 
 Undo and redo (Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z) work on every edit. Cmd+K opens the quick actions.
 
