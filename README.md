@@ -16,6 +16,8 @@ bildr regenerates clean-architecture Nuxt code from them, and a built app never 
 ![status: pre-1.0](https://img.shields.io/badge/status-pre--1.0-yellow)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+<img alt="The bildr editor's Data workspace: a Post collection with its live rows, queries, actions and state" src="docs/images/bildr-data-dark.png" width="800">
+
 </div>
 
 > [!NOTE]
@@ -45,6 +47,15 @@ bildr regenerates clean-architecture Nuxt code from them, and a built app never 
   are env vars only, never values in the model.
 - **Your code stays yours.** The root `app/`, `nuxt.config.ts` and `package.json` are yours.
   Edit a generated file and it detaches from the editor, which reports it as drift.
+
+## A tour
+
+| | |
+| --- | --- |
+| <img alt="The Design canvas with the blog's home page at mobile width" src="docs/images/bildr-design-dark.png"> **Design**: pages, layers and assets on a live canvas, at each breakpoint | <img alt="The Code screen showing the Vue page generated from a model file" src="docs/images/bildr-code-dark.png"> **Code**: the Nuxt code bildr generates from each model file |
+
+The images are the editor on the golden blog project that `pnpm e2e:module` boots
+([`fixtures/codegen/blog`](fixtures/codegen/blog)), with four posts added.
 
 ## Quick start
 
