@@ -16,7 +16,7 @@ bildr regenerates clean-architecture Nuxt code from them, and a built app never 
 ![status: pre-1.0](https://img.shields.io/badge/status-pre--1.0-yellow)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-<img alt="The bildr editor's Data workspace: a Post collection with its live rows, queries, actions and state" src="docs/images/bildr-data-dark.png" width="800">
+<img alt="The bildr editor's Canvas workspace: a blog home page on the desktop breakpoint with a card selected, and the properties panel on the right showing its layout, spacing, fill, border, shadow, radius and typography, set with theme tokens as overrides for that breakpoint" src="docs/images/bildr-canvas-style-dark.png" width="800">
 
 </div>
 
@@ -52,10 +52,13 @@ bildr regenerates clean-architecture Nuxt code from them, and a built app never 
 
 | | |
 | --- | --- |
-| <img alt="The canvas with the blog's home page at mobile width" src="docs/images/bildr-design-dark.png"> **Canvas**: pages, layers and assets on a live canvas, at each breakpoint | <img alt="The Code screen showing the Vue page generated from a model file" src="docs/images/bildr-code-dark.png"> **Code**: the Nuxt code bildr generates from each model file |
+| <img alt="The Canvas workspace with a Text element selected and the variable picker open in its properties panel, listing the queries, store, computed values and API sources the page reads" src="docs/images/bildr-canvas-text-dark.png"> **Content binding**: any text or property can read a query, store, computed value or API field from the page | <img alt="The Canvas workspace with a List selected: layers on the left, the live page in the middle, and the properties panel with its query bindings on the right" src="docs/images/bildr-canvas-dark.png"> **Data binding**: a list reads a query picked by a condition, with sorting, filtering and a limit |
+| <img alt="The Data workspace with the quotes REST connection: base URL, bearer auth read from an environment variable, and a tested list endpoint" src="docs/images/bildr-api-connection-dark.png"> **API connection**: a REST source with its base URL, auth from env vars and a live test of each endpoint | <img alt="The mapping dialog of the quotes list endpoint, with the response fields mapped to a model and a live preview of the result" src="docs/images/bildr-api-endpoint-dark.png"> **API mapping**: map an endpoint's response to a model, with a live preview of the result |
+| <img alt="The Data workspace: a Post collection with its live rows, queries, actions and state" src="docs/images/bildr-data-dark.png"> **Data**: collections with their live rows, plus the queries, actions and state that pages bind to | <img alt="The Code screen showing the Vue page generated from a model file" src="docs/images/bildr-code-dark.png"> **Code**: the Nuxt code bildr generates from each model file |
 
 The images are the editor on the golden blog project that `pnpm e2e:module` boots
-([`fixtures/codegen/blog`](fixtures/codegen/blog)), with four posts added.
+([`fixtures/codegen/blog`](fixtures/codegen/blog)), with four posts added and the About card styled in the editor. The `quotes`
+connection reads the public [dummyjson](https://dummyjson.com) API.
 
 ## Quick start
 
