@@ -200,6 +200,7 @@ editor was compared with the hosted editor it replaced.
 - **Pre-1.0.** `@bildr/codegen`, `@bildr/editor`, `@bildr/nuxt` and `create-bildr` are
   released together on npm. A project's `.bildr/bildr.json` records its `generatorVersion`,
   and a newer bildr does not regenerate it until you upgrade it ([MIGRATING.md](MIGRATING.md)).
+  The path to 1.0 is in [ROADMAP.md](ROADMAP.md).
 - **Local development only.** The editor and its API exist only under `nuxt dev`, for
   loopback clients with the session token.
 - **Platforms.** The packages need Node 22.18 or newer. CI runs the checks and the generated
